@@ -1,0 +1,44 @@
+# Amogelang
+
+Multi-tenant AI receptionist and booking orchestration platform. See [docs/README.md](./docs/README.md) for architecture docs and [docs/roadmap.md](./docs/roadmap.md) for the milestone roadmap.
+
+## Local Setup (M0)
+
+1. **Copy environment variables:**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Start PostgreSQL (`pgvector`) and Redis:**
+   ```bash
+   docker compose up -d
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+4. **Run database migrations:**
+   ```bash
+   npm run db:migrate
+   ```
+
+5. **Start the NestJS API natively:**
+   ```bash
+   npm run dev:api
+   ```
+
+   Verify health check:
+   ```bash
+   curl http://localhost:3000/health
+   ```
+
+## Useful Scripts
+
+- `npm run build` — compile workspace packages
+- `npm run typecheck` — run TypeScript typechecking
+- `npm run test` — run unit tests
+- `npm run test:e2e` — run end-to-end API tests
+- `npm run db:generate` — generate Drizzle SQL migrations from `apps/api/src/database/schema/`
+- `npm run db:migrate` — apply Drizzle migrations to `DATABASE_URL`
