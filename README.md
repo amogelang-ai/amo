@@ -36,6 +36,8 @@ Multi-tenant AI receptionist and booking orchestration platform. See [docs/READM
 
 ## Useful Scripts
 
+- `npm run check` — run typecheck, unit tests, and build (run from `apps/api`)
+- `npm run check:all` — run `check` plus end-to-end API tests (run from `apps/api`)
 - `npm run build` — compile workspace packages
 - `npm run typecheck` — run TypeScript typechecking
 - `npm run test` — run unit tests
