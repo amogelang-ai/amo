@@ -1,3 +1,4 @@
 export * from './tenants.schema';
 export * from './tenant-members.schema';
 export * from './tenant-channels.schema';
+export * from './customers.schema';
