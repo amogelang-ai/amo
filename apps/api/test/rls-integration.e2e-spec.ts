@@ -14,8 +14,10 @@ const LEAK_CUSTOMER = '77777777-2222-4333-8444-555555555555';
 
 const CHANNEL_A = '33333333-2222-4333-8444-555555555555';
 const CAL_CONN_A = '44444444-2222-4333-8444-555555555555';
+const MEMBER_A = '55555555-2222-4333-8444-555555555555';
 const CHANNEL_EXTERNAL_ID = 'rls-verify-phone-a';
 const WATCH_CHANNEL_ID = 'rls-verify-watch-a';
+const MEMBER_EMAIL_A = 'rls-verify-a@example.com';
 
 const TENANT_SCOPED_TABLES = [
   'availability_rules',
@@ -34,6 +36,7 @@ const TENANT_SCOPED_TABLES = [
 const LOOKUP_FUNCTIONS = [
   'resolve_channel_tenant',
   'resolve_calendar_watch_tenant',
+  'resolve_member_by_email',
 ];
 
 describeIfDb('PostgreSQL RLS & Security Integration', () => {
@@ -88,10 +91,25 @@ describeIfDb('PostgreSQL RLS & Security Integration', () => {
       `,
       [CAL_CONN_A, TENANT_A, WATCH_CHANNEL_ID],
     );
+
+    await adminPool.query(
+      `
+      INSERT INTO public.tenant_members (
+        id, tenant_id, email, password_hash, full_name, role, is_active
+      )
+      VALUES ($1, $2, $3, 'test-password-hash', 'Owner A', 'owner', true)
+      ON CONFLICT (id) DO NOTHING;
+      `,
+      [MEMBER_A, TENANT_A, MEMBER_EMAIL_A],
+    );
   });
 
   afterAll(async () => {
     try {
+      await adminPool.query(
+        `DELETE FROM public.tenant_members WHERE id = $1`,
+        [MEMBER_A],
+      );
       await adminPool.query(
         `DELETE FROM public.tenant_calendar_connections WHERE id = $1`,
         [CAL_CONN_A],
@@ -203,7 +221,7 @@ describeIfDb('PostgreSQL RLS & Security Integration', () => {
     }
   });
 
-  it('hardens both SECURITY DEFINER lookup functions', async () => {
+  it('hardens all 3 SECURITY DEFINER lookup functions', async () => {
     const { rows } = await adminPool.query(
       `
       SELECT
@@ -220,7 +238,7 @@ describeIfDb('PostgreSQL RLS & Security Integration', () => {
       [LOOKUP_FUNCTIONS],
     );
 
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     for (const row of rows) {
       expect(row.security_definer).toBe(true);
       expect(row.runtime_exec).toBe(true);
@@ -228,7 +246,7 @@ describeIfDb('PostgreSQL RLS & Security Integration', () => {
     }
   });
 
-  it('executes both lookup functions under app_runtime', async () => {
+  it('executes all 3 lookup functions under app_runtime', async () => {
     const channelRes = await runtimePool.query(
       `SELECT * FROM public.resolve_channel_tenant('whatsapp', $1);`,
       [CHANNEL_EXTERNAL_ID],
@@ -248,6 +266,20 @@ describeIfDb('PostgreSQL RLS & Security Integration', () => {
       {
         tenant_id: TENANT_A,
         calendar_connection_id: CAL_CONN_A,
+      },
+    ]);
+
+    const memberRes = await runtimePool.query(
+      `SELECT * FROM public.resolve_member_by_email($1);`,
+      [MEMBER_EMAIL_A.toUpperCase()],
+    );
+    expect(memberRes.rows).toEqual([
+      {
+        member_id: MEMBER_A,
+        tenant_id: TENANT_A,
+        password_hash: 'test-password-hash',
+        full_name: 'Owner A',
+        role: 'owner',
       },
     ]);
   });
