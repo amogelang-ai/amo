@@ -27,7 +27,7 @@ export function createTestConfigService(): ConfigService<Env, true> {
 export function createSelectTx<TRow>(rows: TRow[]) {
   const capturedConditions: (SQL | undefined)[] = [];
   const limit = jest.fn(async () => rows);
-  const orderBy = jest.fn(async () => rows);
+  const orderBy = jest.fn(() => Object.assign(Promise.resolve(rows), { limit }));
   const where = jest.fn((condition: SQL | undefined) => {
     capturedConditions.push(condition);
     return Object.assign(Promise.resolve(rows), { limit, orderBy });
