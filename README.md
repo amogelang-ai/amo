@@ -44,3 +44,5 @@ Multi-tenant AI receptionist and booking orchestration platform. See [docs/READM
 - `npm run test:e2e` — run end-to-end API tests
 - `npm run db:generate` — generate Drizzle SQL migrations from `apps/api/src/database/schema/`
 - `npm run db:migrate` — apply Drizzle migrations to `DATABASE_URL`
+- `npm run db:verify-rls:docker` — recommended local/dev RLS & security check; spins up an isolated `pgvector` container, runs migrations, executes `test/rls-integration.e2e-spec.ts` (dual-role Jest suite), and removes the container (run from `apps/api`)
+- `npm run db:verify-rls` — CI/pre-configured DB RLS & security check; runs `test/rls-integration.e2e-spec.ts` and expects `ADMIN_DATABASE_URL` and `RUNTIME_DATABASE_URL` (with `app_runtime` credentials already configured) to be set (run from `apps/api`)
