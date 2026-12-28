@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConversationsRepository } from './conversations.repository';
 import { CatalogItemsRepository } from './catalog-items.repository';
 import { KnowledgeChunksRepository } from './knowledge-chunks.repository';
+import { TenantCalendarConnectionsRepository } from './tenant-calendar-connections.repository';
 import { MessagesRepository } from './messages.repository';
 import { CustomerIdentitiesRepository } from './customer-identities.repository';
 import { CustomersRepository } from './customers.repository';
@@ -23,6 +24,7 @@ import { TenantsRepository } from './tenants.repository';
     MessagesRepository,
     CatalogItemsRepository,
     KnowledgeChunksRepository,
+    TenantCalendarConnectionsRepository,
   ],
   exports: [
     DatabaseService,
@@ -35,6 +37,7 @@ import { TenantsRepository } from './tenants.repository';
     MessagesRepository,
     CatalogItemsRepository,
     KnowledgeChunksRepository,
+    TenantCalendarConnectionsRepository,
   ],
 })
 export class DatabaseModule {}

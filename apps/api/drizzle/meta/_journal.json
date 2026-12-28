@@ -71,6 +71,13 @@
       "when": 1798433656398,
       "tag": "0009_short_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798434559630,
+      "tag": "0010_slippery_nightcrawler",
+      "breakpoints": true
     }
   ]
 }

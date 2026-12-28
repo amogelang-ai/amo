@@ -7,3 +7,4 @@ export * from './conversations.schema';
 export * from './messages.schema';
 export * from './catalog-items.schema';
 export * from './knowledge-chunks.schema';
+export * from './tenant-calendar-connections.schema';
