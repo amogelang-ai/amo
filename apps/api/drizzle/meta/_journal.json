@@ -15,6 +15,13 @@
       "when": 1798404337274,
       "tag": "0001_nasty_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798416226611,
+      "tag": "0002_narrow_phantom_reporter",
+      "breakpoints": true
     }
   ]
 }
