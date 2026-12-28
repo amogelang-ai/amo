@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { ConversationsRepository } from './conversations.repository';
 import { CustomerIdentitiesRepository } from './customer-identities.repository';
 import { CustomersRepository } from './customers.repository';
 import { DatabaseService } from './database.service';
@@ -15,6 +16,7 @@ import { TenantsRepository } from './tenants.repository';
     TenantChannelsRepository,
     CustomersRepository,
     CustomerIdentitiesRepository,
+    ConversationsRepository,
   ],
   exports: [
     DatabaseService,
@@ -23,6 +25,7 @@ import { TenantsRepository } from './tenants.repository';
     TenantChannelsRepository,
     CustomersRepository,
     CustomerIdentitiesRepository,
+    ConversationsRepository,
   ],
 })
 export class DatabaseModule {}
