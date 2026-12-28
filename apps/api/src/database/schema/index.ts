@@ -6,3 +6,4 @@ export * from './customer-identities.schema';
 export * from './conversations.schema';
 export * from './messages.schema';
 export * from './catalog-items.schema';
+export * from './knowledge-chunks.schema';
