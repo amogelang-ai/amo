@@ -12,6 +12,7 @@ import { DatabaseService } from './database.service';
 import { TenantChannelsRepository } from './tenant-channels.repository';
 import { TenantMembersRepository } from './tenant-members.repository';
 import { TenantsRepository } from './tenants.repository';
+import { PreTenantLookupRepository } from './pre-tenant-lookup.repository';
 
 @Global()
 @Module({
@@ -29,6 +30,7 @@ import { TenantsRepository } from './tenants.repository';
     TenantCalendarConnectionsRepository,
     AvailabilityRulesRepository,
     BookingsRepository,
+    PreTenantLookupRepository,
   ],
   exports: [
     DatabaseService,
@@ -44,6 +46,7 @@ import { TenantsRepository } from './tenants.repository';
     TenantCalendarConnectionsRepository,
     AvailabilityRulesRepository,
     BookingsRepository,
+    PreTenantLookupRepository,
   ],
 })
 export class DatabaseModule {}

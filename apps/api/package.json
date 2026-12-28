@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "check": "npm run typecheck && npm run test && npm run build",
-    "check:all": "npm run check && npm run test:e2e"
+    "check:all": "npm run check && npm run test:e2e",
+    "db:verify-rls": "./scripts/verify-rls.sh",
+    "db:verify-rls:docker": "./scripts/verify-rls-docker.sh"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.15",
