@@ -3,6 +3,7 @@ import { ConversationsRepository } from './conversations.repository';
 import { CatalogItemsRepository } from './catalog-items.repository';
 import { KnowledgeChunksRepository } from './knowledge-chunks.repository';
 import { AvailabilityRulesRepository } from './availability-rules.repository';
+import { BookingsRepository } from './bookings.repository';
 import { TenantCalendarConnectionsRepository } from './tenant-calendar-connections.repository';
 import { MessagesRepository } from './messages.repository';
 import { CustomerIdentitiesRepository } from './customer-identities.repository';
@@ -27,6 +28,7 @@ import { TenantsRepository } from './tenants.repository';
     KnowledgeChunksRepository,
     TenantCalendarConnectionsRepository,
     AvailabilityRulesRepository,
+    BookingsRepository,
   ],
   exports: [
     DatabaseService,
@@ -41,6 +43,7 @@ import { TenantsRepository } from './tenants.repository';
     KnowledgeChunksRepository,
     TenantCalendarConnectionsRepository,
     AvailabilityRulesRepository,
+    BookingsRepository,
   ],
 })
 export class DatabaseModule {}

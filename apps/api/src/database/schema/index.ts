@@ -9,3 +9,4 @@ export * from './catalog-items.schema';
 export * from './knowledge-chunks.schema';
 export * from './tenant-calendar-connections.schema';
 export * from './availability-rules.schema';
+export * from './bookings.schema';
