@@ -43,6 +43,13 @@
       "when": 1798427699447,
       "tag": "0005_productive_bloodstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798428827043,
+      "tag": "0006_lyrical_hedge_knight",
+      "breakpoints": true
     }
   ]
 }
