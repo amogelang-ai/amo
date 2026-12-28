@@ -5,3 +5,4 @@ export * from './customers.schema';
 export * from './customer-identities.schema';
 export * from './conversations.schema';
 export * from './messages.schema';
+export * from './catalog-items.schema';
