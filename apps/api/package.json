@@ -15,7 +15,7 @@
     "db:migrate": "drizzle-kit migrate",
     "check": "npm run typecheck && npm run test && npm run build",
     "check:all": "npm run check && npm run test:e2e",
-    "db:verify-rls": "./scripts/verify-rls.sh",
+    "db:verify-rls": "jest --config ./test/jest-e2e.json ./test/rls-integration.e2e-spec.ts",
     "db:verify-rls:docker": "./scripts/verify-rls-docker.sh"
   },
   "dependencies": {

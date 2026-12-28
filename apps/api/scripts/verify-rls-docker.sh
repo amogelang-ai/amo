@@ -47,4 +47,4 @@ psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -c \
   "ALTER ROLE ${RUNTIME_USER} WITH PASSWORD '${RUNTIME_PASSWORD}';" >/dev/null
 
 echo "Running RLS verification..."
-"${SCRIPT_DIR}/verify-rls.sh"
+npx jest --config test/jest-e2e.json test/rls-integration.e2e-spec.ts
