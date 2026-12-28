@@ -1,59 +1,22 @@
-import { ConfigService } from '@nestjs/config';
-import type { SQL } from 'drizzle-orm';
-import { PgDialect } from 'drizzle-orm/pg-core';
-import type { Env } from '../config/env.schema';
-import { DatabaseService } from './database.service';
-import { tenantChannels, type NewTenantChannelRow, type TenantChannelRow } from './schema';
+import {
+  tenantChannels,
+  type NewTenantChannelRow,
+  type TenantChannelRow,
+} from './schema';
 import { TenantChannelsRepository } from './tenant-channels.repository';
-
-const pgDialect = new PgDialect();
-
-function createSelectTx(rows: TenantChannelRow[]) {
-  const capturedConditions: (SQL | undefined)[] = [];
-  const limit = jest.fn(async () => rows);
-  const where = jest.fn((condition: SQL | undefined) => {
-    capturedConditions.push(condition);
-    return Object.assign(Promise.resolve(rows), { limit });
-  });
-  const from = jest.fn(() => ({ where }));
-  const select = jest.fn(() => ({ from }));
-
-  return { tx: { select }, from, limit, capturedConditions };
-}
-
-function createInsertTx(rows: TenantChannelRow[]) {
-  const returning = jest.fn(async () => rows);
-  const values = jest.fn(() => ({ returning }));
-  const insert = jest.fn(() => ({ values }));
-
-  return { tx: { insert }, insert, values, returning };
-}
-
-function getRequiredCondition(condition: SQL | undefined): SQL {
-  if (!condition) {
-    throw new Error('Expected WHERE condition to be passed');
-  }
-  return condition;
-}
-
-function mockWithTenant(database: DatabaseService, expectedTenantId: string, tx: unknown) {
-  return jest.spyOn(database, 'withTenant').mockImplementation((scopedTenantId, fn) => {
-    expect(scopedTenantId).toBe(expectedTenantId);
-    return fn(tx as never);
-  });
-}
+import {
+  compileSqlCondition,
+  createInsertTx,
+  createRepositoryHarness,
+  createSelectTx,
+  mockWithTenant,
+  TEST_IDS,
+} from './test-helpers/repository-test.helpers';
 
 describe('TenantChannelsRepository', () => {
-  const validConfig = new ConfigService<Env, true>({
-    NODE_ENV: 'test',
-    PORT: 3000,
-    DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/amogelang',
-    REDIS_URL: 'redis://localhost:6379',
-  });
-
-  const tenantId = '11111111-2222-4333-8444-555555555555';
+  const tenantId = TEST_IDS.tenant;
   const channelRow: TenantChannelRow = {
-    id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    id: TEST_IDS.row,
     tenantId,
     channelType: 'whatsapp',
     externalId: '123456789012345',
@@ -62,31 +25,29 @@ describe('TenantChannelsRepository', () => {
     createdAt: new Date('2026-12-27T10:00:00.000Z'),
   };
 
-  let database: DatabaseService;
-  let repository: TenantChannelsRepository;
+  let harness: ReturnType<typeof createRepositoryHarness<TenantChannelsRepository>>;
 
   beforeEach(() => {
-    database = new DatabaseService(validConfig);
-    repository = new TenantChannelsRepository(database);
+    harness = createRepositoryHarness((db) => new TenantChannelsRepository(db));
   });
 
   afterEach(async () => {
-    await database.onModuleDestroy();
+    await harness.cleanup();
   });
 
   describe('findById', () => {
     it('scopes the query with withTenant and filters by tenantId and id', async () => {
       const fake = createSelectTx([channelRow]);
-      const withTenantSpy = mockWithTenant(database, tenantId, fake.tx);
+      const withTenantSpy = mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.findById(tenantId, channelRow.id);
+      const result = await harness.repository.findById(tenantId, channelRow.id);
 
       expect(result).toEqual(channelRow);
       expect(withTenantSpy).toHaveBeenCalledTimes(1);
       expect(fake.from).toHaveBeenCalledWith(tenantChannels);
       expect(fake.limit).toHaveBeenCalledWith(1);
 
-      const query = pgDialect.sqlToQuery(getRequiredCondition(fake.capturedConditions[0]));
+      const query = compileSqlCondition(fake.capturedConditions[0]);
       expect(query.sql).toContain('"tenant_id"');
       expect(query.sql).toContain('"id"');
       expect(query.params).toEqual([tenantId, channelRow.id]);
@@ -94,9 +55,9 @@ describe('TenantChannelsRepository', () => {
 
     it('returns undefined when no channel matches', async () => {
       const fake = createSelectTx([]);
-      mockWithTenant(database, tenantId, fake.tx);
+      mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.findById(tenantId, channelRow.id);
+      const result = await harness.repository.findById(tenantId, channelRow.id);
 
       expect(result).toBeUndefined();
     });
@@ -111,16 +72,20 @@ describe('TenantChannelsRepository', () => {
         externalId,
       };
       const fake = createSelectTx([webChannelRow]);
-      const withTenantSpy = mockWithTenant(database, tenantId, fake.tx);
+      const withTenantSpy = mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.findByTypeAndExternalId(tenantId, 'web', externalId);
+      const result = await harness.repository.findByTypeAndExternalId(
+        tenantId,
+        'web',
+        externalId,
+      );
 
       expect(result).toEqual(webChannelRow);
       expect(withTenantSpy).toHaveBeenCalledTimes(1);
       expect(fake.from).toHaveBeenCalledWith(tenantChannels);
       expect(fake.limit).toHaveBeenCalledWith(1);
 
-      const query = pgDialect.sqlToQuery(getRequiredCondition(fake.capturedConditions[0]));
+      const query = compileSqlCondition(fake.capturedConditions[0]);
       expect(query.sql).toContain('"tenant_id"');
       expect(query.sql).toContain('"channel_type"');
       expect(query.sql).toContain('"external_id"');
@@ -129,9 +94,13 @@ describe('TenantChannelsRepository', () => {
 
     it('returns undefined when no channel matches', async () => {
       const fake = createSelectTx([]);
-      mockWithTenant(database, tenantId, fake.tx);
+      mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.findByTypeAndExternalId(tenantId, 'whatsapp', 'missing');
+      const result = await harness.repository.findByTypeAndExternalId(
+        tenantId,
+        'whatsapp',
+        'missing',
+      );
 
       expect(result).toBeUndefined();
     });
@@ -140,16 +109,16 @@ describe('TenantChannelsRepository', () => {
   describe('listByTenant', () => {
     it('returns all channel rows for the tenant inside withTenant', async () => {
       const fake = createSelectTx([channelRow]);
-      const withTenantSpy = mockWithTenant(database, tenantId, fake.tx);
+      const withTenantSpy = mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.listByTenant(tenantId);
+      const result = await harness.repository.listByTenant(tenantId);
 
       expect(result).toEqual([channelRow]);
       expect(withTenantSpy).toHaveBeenCalledTimes(1);
       expect(fake.from).toHaveBeenCalledWith(tenantChannels);
       expect(fake.limit).not.toHaveBeenCalled();
 
-      const query = pgDialect.sqlToQuery(getRequiredCondition(fake.capturedConditions[0]));
+      const query = compileSqlCondition(fake.capturedConditions[0]);
       expect(query.sql).toContain('"tenant_id"');
       expect(query.params).toEqual([tenantId]);
     });
@@ -170,9 +139,9 @@ describe('TenantChannelsRepository', () => {
         externalId: input.externalId,
       };
       const fake = createInsertTx([createdRow]);
-      const withTenantSpy = mockWithTenant(database, tenantId, fake.tx);
+      const withTenantSpy = mockWithTenant(harness.database, tenantId, fake.tx);
 
-      const result = await repository.create(input);
+      const result = await harness.repository.create(input);
 
       expect(result).toEqual(createdRow);
       expect(withTenantSpy).toHaveBeenCalledTimes(1);
@@ -183,9 +152,9 @@ describe('TenantChannelsRepository', () => {
 
     it('throws if insert returns no row', async () => {
       const fake = createInsertTx([]);
-      mockWithTenant(database, tenantId, fake.tx);
+      mockWithTenant(harness.database, tenantId, fake.tx);
 
-      await expect(repository.create(input)).rejects.toThrow(
+      await expect(harness.repository.create(input)).rejects.toThrow(
         'Failed to create tenant channel row',
       );
     });
